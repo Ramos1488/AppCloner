@@ -32,19 +32,19 @@ object Cloner {
 
             val permissions = all.filter { it.name.startsWith("permission") }
                 .flatMap { it.getAttributes().asSequence().filter { a -> a.name == "name" }.toList() }
-                .mapNotNull { it.dataAsString }.associateWith(::rename)
+                .mapNotNull { it.valueAsString }.associateWith(::rename)
 
             for (element in all) for (attr in element.getAttributes().asSequence().toList()) {
-                val value = attr.dataAsString ?: continue
+                val value = attr.valueAsString ?: continue
                 val isComponent = element.name in components
                 when {
                     isComponent && attr.name in classAttributes ->
-                        if (value.startsWith(".")) attr.dataAsString = old + value
-                        else if ('.' !in value) attr.dataAsString = "$old.$value"
+                        if (value.startsWith(".")) attr.valueAsString = old + value
+                        else if ('.' !in value) attr.valueAsString = "$old.$value"
                     element.name == "provider" && attr.name == "authorities" ->
-                        attr.dataAsString = value.split(";").joinToString(";", transform = ::rename)
+                        attr.valueAsString = value.split(";").joinToString(";", transform = ::rename)
                     attr.name in permissionAttributes || (attr.name == "name" && "permission" in element.name) ->
-                        permissions[value]?.let { attr.dataAsString = it }
+                        permissions[value]?.let { attr.valueAsString = it }
                 }
             }
             root.getAttributes().asSequence().filter { it.name == "sharedUserId" }.toList().forEach { root.removeAttribute(it) }
@@ -55,7 +55,7 @@ object Cloner {
                 // Launcher activities may override the application label.
                 all.filter { it.name == "activity" || it.name == "activity-alias" || it.name == "intent-filter" }
                     .forEach { e -> e.getAttributes().asSequence().filter { it.name == "label" }.toList().forEach { e.removeAttribute(it) } }
-                manifest.applicationElement.getOrCreateAndroidAttribute("label", 0x01010001).dataAsString = label
+                manifest.applicationElement.getOrCreateAndroidAttribute("label", 0x01010001).valueAsString = label
             }
             manifest.refreshFull()
             module.writeApk(unsigned)
