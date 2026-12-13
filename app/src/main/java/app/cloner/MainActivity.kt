@@ -74,9 +74,13 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun install(uri: Uri) = try {
-        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, APK).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-    } catch (e: Exception) { status.text = "Open the saved file in your file manager to install." }
+    private fun install(uri: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, APK).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        } catch (e: Exception) {
+            status.text = "Open the saved file in your file manager to install."
+        }
+    }
 
     private companion object { const val APK = "application/vnd.android.package-archive" }
 }
